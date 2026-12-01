@@ -30,20 +30,18 @@ jobs:
           ./compile.sh build \
             BOARD="$BOARD" BRANCH=vendor RELEASE=trixie \
             BUILD_MINIMAL=yes KERNEL_CONFIGURE=no \
-            PREFER_DOCKER=no COMPRESS_OUTPUTIMAGE=xz,sha \
+            PREFER_DOCKER=no \
             INCLUDE_VAR_INSTALL=yes
 
-      - name: Verify image checksum
+      - name: Compress recovery image
         working-directory: output/images
-        run: sha256sum --check --strict -- *.img.xz.sha
+        run: zstd -T0 -- *.img
 
       # The recovery image has default passwords and is for testing only.
       - name: Upload CI recovery image
         uses: actions/upload-artifact@v4
         with:
           name: armbian-ci-trixie-${{ matrix.board }}-${{ github.sha }}
-          path: |
-            output/images/*.img.xz
-            output/images/*.img.xz.sha
+          path: output/images/*.img.zst
           if-no-files-found: error
           compression-level: 0
